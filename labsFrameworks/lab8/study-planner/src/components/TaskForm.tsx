@@ -87,7 +87,7 @@ export const TaskForm: React.FC<TaskFormProps> = ({ onAddTask }) => {
             id="task-cat"
             className="task-form__input"
             type="text"
-            placeholder="React, Лабораторні тощо"
+            placeholder="Лабораторні, побут тощо"
             value={category}
             onChange={(e) => setCategory(e.target.value)}
           />
