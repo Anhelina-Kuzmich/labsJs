@@ -55,7 +55,7 @@ export const TaskForm: React.FC<TaskFormProps> = ({ onAddTask }) => {
           id="task-title"
           className="task-form__input"
           type="text"
-          placeholder="Наприклад, Опрацювати лекцію 10"
+          placeholder="Наприклад, зробити лабу..."
           value={title}
           onChange={(e) => {
             setTitle(e.target.value);
