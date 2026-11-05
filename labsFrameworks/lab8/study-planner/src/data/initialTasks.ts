@@ -4,15 +4,15 @@ export const initialTasks: Task[] = [
   {
     id: 1,
     title: 'Зробити 7 лабу з джави',
-    description: 'Дописати Quartz jobs та перевірити роботу за розкладом',
+    description: 'розібратись нарешті з цими джобами',
     completed: false,
     priority: 'medium',
     category: 'Java',
   },
   {
     id: 2,
-    title: 'Заставити партнера по інженерії вимог зробити свою частину',
-    description: 'Перевірити Use Cases та матрицю трасування в Jira',
+    title: 'Заставити партнера по вимогам зробити свою частину лаби',
+    description: '',
     completed: false,
     priority: 'medium',
     category: 'Вимоги',
@@ -20,7 +20,7 @@ export const initialTasks: Task[] = [
   {
     id: 3,
     title: 'Здати лабу 8 з веб',
-    description: 'Підготувати захист: props, useState та списки в React 19',
+    description: 'просто показати код і щоб відчепилися',
     completed: false,
     priority: 'high',
     category: 'Веб',
