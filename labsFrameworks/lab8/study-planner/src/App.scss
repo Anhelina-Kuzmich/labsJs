@@ -1,9 +1,23 @@
 ﻿.study-planner {
   min-height: 100vh;
-  padding: 2.5rem 1rem;
+  padding: 3rem 1rem;
 
   &__container {
-    max-width: 640px;
+    max-width: 680px;
     margin: 0 auto;
+  }
+
+  &__toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+    flex-wrap: wrap;
+
+    @media (max-width: 640px) {
+      flex-direction: column-reverse;
+      align-items: stretch;
+    }
   }
 }

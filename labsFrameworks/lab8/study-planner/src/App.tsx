@@ -59,21 +59,23 @@ export function App() {
 
         <TaskForm onAddTask={handleAddTask} />
 
-        <TaskStats
-          totalCount={totalCount}
-          completedCount={completedCount}
-          activeCount={activeCount}
-        />
+        <div className="study-planner__toolbar">
+          <TaskFilters
+            currentFilter={currentFilter}
+            onFilterChange={setCurrentFilter}
+            counts={{
+              all: totalCount,
+              active: activeCount,
+              completed: completedCount,
+            }}
+          />
 
-        <TaskFilters
-          currentFilter={currentFilter}
-          onFilterChange={setCurrentFilter}
-          counts={{
-            all: totalCount,
-            active: activeCount,
-            completed: completedCount,
-          }}
-        />
+          <TaskStats
+            totalCount={totalCount}
+            completedCount={completedCount}
+            activeCount={activeCount}
+          />
+        </div>
 
         <TaskList
           tasks={filteredTasks}
