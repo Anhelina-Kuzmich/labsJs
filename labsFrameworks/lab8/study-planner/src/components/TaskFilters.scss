@@ -1,0 +1,49 @@
+﻿.task-filters {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+  justify-content: center;
+  flex-wrap: wrap;
+
+  &__button {
+    background: #e2e8f0;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 9999px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #475569;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: background-color 0.2s ease, color 0.2s ease;
+
+    &:hover {
+      background-color: #cbd5e1;
+    }
+
+    &--active {
+      background-color: #2563eb;
+      color: #ffffff;
+
+      .task-filters__badge {
+        background: #ffffff;
+        color: #2563eb;
+      }
+
+      &:hover {
+        background-color: #1d4ed8;
+      }
+    }
+  }
+
+  &__badge {
+    background: #cbd5e1;
+    color: #334155;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.1rem 0.45rem;
+    border-radius: 9999px;
+  }
+}

@@ -1,0 +1,10 @@
+﻿.study-planner {
+  min-height: 100vh;
+  padding: 2.5rem 1rem;
+  box-sizing: border-box;
+
+  &__container {
+    max-width: 680px;
+    margin: 0 auto;
+  }
+}
