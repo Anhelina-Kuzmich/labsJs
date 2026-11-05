@@ -65,28 +65,21 @@
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.02em;
+    background: #e7e5e4;
+    color: #1c1917;
+    border: 1px solid #d6d3d1;
 
     &--category {
-      background: #e7e5e4;
-      color: #44403c;
+      background: #f5f5f4;
+      color: #57534e;
     }
 
-    &--priority-low {
-      background: #e0f2fe;
-      color: #0369a1;
-      border: 1px solid #bae6fd;
-    }
-
-    &--priority-medium {
-      background: #fef3c7;
-      color: #b45309;
-      border: 1px solid #fde68a;
-    }
-
+    &--priority-low,
+    &--priority-medium,
     &--priority-high {
-      background: #fee2e2;
-      color: #b91c1c;
-      border: 1px solid #fecaca;
+      background: #e7e5e4;
+      color: #1c1917;
+      border: 1px solid #d6d3d1;
     }
   }
 
@@ -97,30 +90,31 @@
   }
 
   &__btn {
-    border: 1.5px solid #d6d3d1;
+    border: 1.5px solid #1c1917;
     padding: 0.4rem 0.65rem;
     border-radius: 4px;
     font-size: 0.8rem;
     font-weight: 600;
     cursor: pointer;
     background: #ffffff;
+    color: #1c1917;
 
     &--complete {
-      color: #15803d;
-      border-color: #86efac;
-      background: #f0fdf4;
+      background: #ffffff;
+      color: #1c1917;
+      border-color: #1c1917;
     }
 
     &--reopen {
-      color: #a16207;
-      border-color: #fde047;
-      background: #fefce8;
+      background: #f5f5f4;
+      color: #57534e;
+      border-color: #a8a29e;
     }
 
     &--delete {
-      color: #b91c1c;
-      border-color: #fca5a5;
-      background: #fef2f2;
+      background: #ffffff;
+      color: #1c1917;
+      border-color: #78716c;
     }
   }
 }
