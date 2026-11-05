@@ -1,18 +1,12 @@
 ﻿.header {
   text-align: center;
-  margin-bottom: 2rem;
+  margin-bottom: 1.75rem;
 
   &__title {
     font-size: 2rem;
     font-weight: 800;
     letter-spacing: -0.02em;
     color: #1c1917;
-    margin: 0 0 0.4rem 0;
-  }
-
-  &__subtitle {
-    font-size: 0.95rem;
-    color: #78716c;
     margin: 0;
   }
 }

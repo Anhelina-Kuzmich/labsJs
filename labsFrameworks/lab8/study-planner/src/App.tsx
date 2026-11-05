@@ -52,10 +52,7 @@ export function App() {
   return (
     <div className="study-planner">
       <div className="study-planner__container">
-        <Header
-          title="Study Planner"
-          subtitle="Керування навчальними завданнями та дедлайнами"
-        />
+        <Header title="Планер" />
 
         <TaskForm onAddTask={handleAddTask} />
 
