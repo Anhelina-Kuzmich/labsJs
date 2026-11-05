@@ -6,44 +6,36 @@
   flex-wrap: wrap;
 
   &__button {
-    background: #e2e8f0;
-    border: none;
-    padding: 0.5rem 1rem;
-    border-radius: 9999px;
-    font-size: 0.875rem;
-    font-weight: 500;
-    color: #475569;
+    background: #e7e5e4;
+    border: 1.5px solid #d6d3d1;
+    border-radius: 4px;
+    padding: 0.45rem 0.85rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #44403c;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
-    transition: background-color 0.2s ease, color 0.2s ease;
-
-    &:hover {
-      background-color: #cbd5e1;
-    }
+    gap: 0.4rem;
 
     &--active {
-      background-color: #2563eb;
-      color: #ffffff;
+      background: #1c1917;
+      border-color: #1c1917;
+      color: #f7f6f2;
 
       .task-filters__badge {
-        background: #ffffff;
-        color: #2563eb;
-      }
-
-      &:hover {
-        background-color: #1d4ed8;
+        background: #44403c;
+        color: #f7f6f2;
       }
     }
   }
 
   &__badge {
-    background: #cbd5e1;
-    color: #334155;
+    background: #d6d3d1;
+    color: #1c1917;
     font-size: 0.75rem;
-    font-weight: 600;
-    padding: 0.1rem 0.45rem;
-    border-radius: 9999px;
+    font-weight: 700;
+    padding: 0.05rem 0.4rem;
+    border-radius: 3px;
   }
 }
