@@ -1,31 +1,23 @@
-﻿import React from 'react';
-import type { Task } from '../types/task';
-import { TaskItem } from './TaskItem';
-import './TaskList.scss';
+﻿import React from "react";
+import { useTaskContext } from "../hooks/useTaskContext";
+import { TaskItem } from "./TaskItem";
+import "./TaskList.scss";
 
-interface TaskListProps {
-  tasks: Task[];
-  hasAnyTasks: boolean;
-  onToggleStatus: (id: number) => void;
-  onDeleteTask: (id: number) => void;
-}
+export const TaskList: React.FC = () => {
+  const { filteredTasks, counts } = useTaskContext();
 
-export const TaskList: React.FC<TaskListProps> = ({
-  tasks,
-  hasAnyTasks,
-  onToggleStatus,
-  onDeleteTask,
-}) => {
-  if (!hasAnyTasks) {
+  if (counts.all === 0) {
     return (
       <div className="task-list__empty">
         <p className="task-list__empty-title">Завдань поки немає.</p>
-        <p className="task-list__empty-subtitle">Додайте перше навчальне завдання.</p>
+        <p className="task-list__empty-subtitle">
+          Додайте перше навчальне завдання.
+        </p>
       </div>
     );
   }
 
-  if (tasks.length === 0) {
+  if (filteredTasks.length === 0) {
     return (
       <div className="task-list__empty">
         <p className="task-list__empty-title">За цим фільтром завдань немає.</p>
@@ -35,13 +27,8 @@ export const TaskList: React.FC<TaskListProps> = ({
 
   return (
     <ul className="task-list">
-      {tasks.map((task) => (
-        <TaskItem
-          key={task.id}
-          task={task}
-          onToggleStatus={onToggleStatus}
-          onDeleteTask={onDeleteTask}
-        />
+      {filteredTasks.map((task) => (
+        <TaskItem key={task.id} task={task} />
       ))}
     </ul>
   );

@@ -1,33 +1,26 @@
-﻿.task-stats {
-  display: flex;
-  gap: 0.5rem;
+﻿.task-list {
+  list-style: none;
+  padding: 0;
   margin: 0;
 
-  &__card {
+  &__empty {
+    text-align: center;
+    padding: 2.5rem 1rem;
     background: #ffffff;
-    border: 1.5px solid #d6d3d1;
     border-radius: 6px;
-    padding: 0.35rem 0.65rem;
-    display: flex;
-    align-items: baseline;
-    gap: 0.35rem;
+    border: 2px dashed #d6d3d1;
   }
 
-  &__label {
-    font-size: 0.7rem;
-    text-transform: uppercase;
+  &__empty-title {
+    font-size: 1rem;
     font-weight: 700;
-    color: #78716c;
+    color: #57534e;
+    margin: 0 0 0.25rem 0;
   }
 
-  &__value {
-    font-size: 0.95rem;
-    font-weight: 800;
-    color: #1c1917;
-
-    &--active,
-    &--completed {
-      color: #1c1917;
-    }
+  &__empty-subtitle {
+    font-size: 0.85rem;
+    color: #a8a29e;
+    margin: 0;
   }
 }

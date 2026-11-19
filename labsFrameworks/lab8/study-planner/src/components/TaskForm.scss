@@ -5,13 +5,33 @@
   padding: 1.25rem;
   margin-bottom: 1.5rem;
 
+  &__header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
   &__heading {
     font-size: 1.05rem;
     font-weight: 700;
-    margin: 0 0 1rem 0;
+    margin: 0;
     color: #1c1917;
     text-transform: uppercase;
     letter-spacing: 0.02em;
+  }
+
+  &__cancel-btn {
+    background: transparent;
+    border: 1px solid #78716c;
+    border-radius: 4px;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #44403c;
+    cursor: pointer;
   }
 
   &__error {
@@ -68,6 +88,10 @@
       border-color: #1c1917;
       background: #ffffff;
     }
+  }
+
+  &__actions {
+    margin-top: 0.5rem;
   }
 
   &__submit-btn {

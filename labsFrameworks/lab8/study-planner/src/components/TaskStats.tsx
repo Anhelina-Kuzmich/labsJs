@@ -1,30 +1,27 @@
-﻿import React from 'react';
-import './TaskStats.scss';
+﻿import React from "react";
+import { useTaskContext } from "../hooks/useTaskContext";
+import "./TaskStats.scss";
 
-interface TaskStatsProps {
-  totalCount: number;
-  completedCount: number;
-  activeCount: number;
-}
+export const TaskStats: React.FC = () => {
+  const { counts } = useTaskContext();
 
-export const TaskStats: React.FC<TaskStatsProps> = ({
-  totalCount,
-  completedCount,
-  activeCount,
-}) => {
   return (
     <section className="task-stats">
       <div className="task-stats__card">
-        <span className="task-stats__label">Усього завдань</span>
-        <span className="task-stats__value">{totalCount}</span>
+        <span className="task-stats__label">Усього:</span>
+        <span className="task-stats__value">{counts.all}</span>
       </div>
       <div className="task-stats__card">
-        <span className="task-stats__label">У процесі</span>
-        <span className="task-stats__value task-stats__value--active">{activeCount}</span>
+        <span className="task-stats__label">У процесі:</span>
+        <span className="task-stats__value task-stats__value--active">
+          {counts.active}
+        </span>
       </div>
       <div className="task-stats__card">
-        <span className="task-stats__label">Виконано</span>
-        <span className="task-stats__value task-stats__value--completed">{completedCount}</span>
+        <span className="task-stats__label">Виконано:</span>
+        <span className="task-stats__value task-stats__value--completed">
+          {counts.completed}
+        </span>
       </div>
     </section>
   );

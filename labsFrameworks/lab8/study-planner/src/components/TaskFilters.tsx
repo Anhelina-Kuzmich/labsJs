@@ -1,53 +1,68 @@
-﻿import React from 'react';
-import type { TaskFilter } from '../types/task';
-import './TaskFilters.scss';
+﻿import React from "react";
+import { useTaskContext } from "../hooks/useTaskContext";
+import "./TaskFilters.scss";
 
-interface TaskFiltersProps {
-  currentFilter: TaskFilter;
-  onFilterChange: (filter: TaskFilter) => void;
-  counts: {
-    all: number;
-    active: number;
-    completed: number;
-  };
-}
+export const TaskFilters: React.FC = () => {
+  const { filter, setFilter, counts, clearCompleted, resetTasks } =
+    useTaskContext();
 
-export const TaskFilters: React.FC<TaskFiltersProps> = ({
-  currentFilter,
-  onFilterChange,
-  counts,
-}) => {
   return (
     <div className="task-filters">
-      <button
-        type="button"
-        className={`task-filters__button ${
-          currentFilter === 'all' ? 'task-filters__button--active' : ''
-        }`}
-        onClick={() => onFilterChange('all')}
-      >
-        Всі <span className="task-filters__badge">{counts.all}</span>
-      </button>
+      <div className="task-filters__group">
+        <button
+          type="button"
+          className={`task-filters__button ${
+            filter === "all" ? "task-filters__button--active" : ""
+          }`}
+          onClick={() => setFilter("all")}
+        >
+          Всі <span className="task-filters__badge">{counts.all}</span>
+        </button>
 
-      <button
-        type="button"
-        className={`task-filters__button ${
-          currentFilter === 'active' ? 'task-filters__button--active' : ''
-        }`}
-        onClick={() => onFilterChange('active')}
-      >
-        Не виконані <span className="task-filters__badge">{counts.active}</span>
-      </button>
+        <button
+          type="button"
+          className={`task-filters__button ${
+            filter === "active" ? "task-filters__button--active" : ""
+          }`}
+          onClick={() => setFilter("active")}
+        >
+          Не виконані{" "}
+          <span className="task-filters__badge">{counts.active}</span>
+        </button>
 
-      <button
-        type="button"
-        className={`task-filters__button ${
-          currentFilter === 'completed' ? 'task-filters__button--active' : ''
-        }`}
-        onClick={() => onFilterChange('completed')}
-      >
-        Виконані <span className="task-filters__badge">{counts.completed}</span>
-      </button>
+        <button
+          type="button"
+          className={`task-filters__button ${
+            filter === "completed" ? "task-filters__button--active" : ""
+          }`}
+          onClick={() => setFilter("completed")}
+        >
+          Виконані{" "}
+          <span className="task-filters__badge">{counts.completed}</span>
+        </button>
+      </div>
+
+      <div className="task-filters__actions">
+        {counts.completed > 0 && (
+          <button
+            type="button"
+            className="task-filters__button task-filters__button--action"
+            onClick={clearCompleted}
+            title="Очистити всі виконані завдання з можливістю скасування"
+          >
+            Очистити виконані
+          </button>
+        )}
+
+        <button
+          type="button"
+          className="task-filters__button task-filters__button--action"
+          onClick={resetTasks}
+          title="Скинути дані до початкового стану"
+        >
+          Скинути
+        </button>
+      </div>
     </div>
   );
 };

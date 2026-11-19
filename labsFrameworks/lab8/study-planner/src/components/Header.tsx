@@ -1,5 +1,5 @@
-﻿import React from 'react';
-import './Header.scss';
+﻿import React from "react";
+import "./Header.scss";
 
 interface HeaderProps {
   title: string;
