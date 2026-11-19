@@ -3,7 +3,7 @@ import { useTaskContext } from "../hooks/useTaskContext";
 import "./TaskFilters.scss";
 
 export const TaskFilters: React.FC = () => {
-  const { filter, setFilter, counts, clearCompleted, resetTasks } =
+  const { filter, setFilter, counts, searchQuery, setSearchQuery } =
     useTaskContext();
 
   return (
@@ -42,26 +42,15 @@ export const TaskFilters: React.FC = () => {
         </button>
       </div>
 
-      <div className="task-filters__actions">
-        {counts.completed > 0 && (
-          <button
-            type="button"
-            className="task-filters__button task-filters__button--action"
-            onClick={clearCompleted}
-            title="Очистити всі виконані завдання з можливістю скасування"
-          >
-            Очистити виконані
-          </button>
-        )}
-
-        <button
-          type="button"
-          className="task-filters__button task-filters__button--action"
-          onClick={resetTasks}
-          title="Скинути дані до початкового стану"
-        >
-          Скинути
-        </button>
+      <div className="task-filters__search">
+        <input
+          type="text"
+          className="task-filters__search-input"
+          placeholder="Пошук на сторінці..."
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          aria-label="Пошук завдань"
+        />
       </div>
     </div>
   );

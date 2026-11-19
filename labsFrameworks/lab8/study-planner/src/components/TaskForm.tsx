@@ -5,12 +5,14 @@ import "./TaskForm.scss";
 
 interface TaskFormFieldsProps {
   initialTask: Task | null;
-  onSave: (data: TaskDraft) => void;
+  isSubmitting: boolean;
+  onSave: (data: TaskDraft) => Promise<void>;
   onCancel?: () => void;
 }
 
 const TaskFormFields: React.FC<TaskFormFieldsProps> = ({
   initialTask,
+  isSubmitting,
   onSave,
   onCancel,
 }) => {
@@ -24,7 +26,7 @@ const TaskFormFields: React.FC<TaskFormFieldsProps> = ({
   );
   const [errorMessage, setErrorMessage] = useState("");
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     const trimmedTitle = title.trim();
@@ -33,24 +35,26 @@ const TaskFormFields: React.FC<TaskFormFieldsProps> = ({
       return;
     }
 
-    onSave({
-      title: trimmedTitle,
-      description: description.trim(),
-      category: category.trim() || "Загальне",
-      priority,
-    });
+    try {
+      await onSave({
+        title: trimmedTitle,
+        description: description.trim(),
+        category: category.trim() || "Загальне",
+        priority,
+      });
 
-    if (!initialTask) {
-      setTitle("");
-      setDescription("");
-      setCategory("");
-      setPriority("medium");
-    }
-    setErrorMessage("");
+      if (!initialTask) {
+        setTitle("");
+        setDescription("");
+        setCategory("");
+        setPriority("medium");
+      }
+      setErrorMessage("");
+    } catch {}
   };
 
   return (
-    <form className="task-form" onSubmit={handleSubmit}>
+    <form className="task-form" onSubmit={(e) => void handleSubmit(e)}>
       <div className="task-form__header-row">
         <h2 className="task-form__heading">
           {initialTask ? "Редагувати завдання" : "Додати нове завдання"}
@@ -59,6 +63,7 @@ const TaskFormFields: React.FC<TaskFormFieldsProps> = ({
           <button
             type="button"
             className="task-form__cancel-btn"
+            disabled={isSubmitting}
             onClick={onCancel}
           >
             Скасувати редагування
@@ -76,7 +81,8 @@ const TaskFormFields: React.FC<TaskFormFieldsProps> = ({
           id="task-title"
           className="task-form__input"
           type="text"
-          placeholder="Наприклад, здати лабу..."
+          placeholder="Наприклад, здати 10 лабу..."
+          disabled={isSubmitting}
           value={title}
           onChange={(e) => {
             setTitle(e.target.value);
@@ -94,6 +100,7 @@ const TaskFormFields: React.FC<TaskFormFieldsProps> = ({
           className="task-form__textarea"
           placeholder="Короткий зміст або підзадачі..."
           rows={3}
+          disabled={isSubmitting}
           value={description}
           onChange={(e) => setDescription(e.target.value)}
         />
@@ -109,6 +116,7 @@ const TaskFormFields: React.FC<TaskFormFieldsProps> = ({
             className="task-form__input"
             type="text"
             placeholder="Лабораторні, побут тощо"
+            disabled={isSubmitting}
             value={category}
             onChange={(e) => setCategory(e.target.value)}
           />
@@ -121,6 +129,7 @@ const TaskFormFields: React.FC<TaskFormFieldsProps> = ({
           <select
             id="task-priority"
             className="task-form__select"
+            disabled={isSubmitting}
             value={priority}
             onChange={(e) => setPriority(e.target.value as TaskPriority)}
           >
@@ -132,8 +141,16 @@ const TaskFormFields: React.FC<TaskFormFieldsProps> = ({
       </div>
 
       <div className="task-form__actions">
-        <button className="task-form__submit-btn" type="submit">
-          {initialTask ? "Зберегти зміни" : "Додати завдання"}
+        <button
+          className="task-form__submit-btn"
+          type="submit"
+          disabled={isSubmitting}
+        >
+          {isSubmitting
+            ? "Збереження..."
+            : initialTask
+            ? "Зберегти зміни"
+            : "Додати завдання"}
         </button>
       </div>
     </form>
@@ -141,13 +158,14 @@ const TaskFormFields: React.FC<TaskFormFieldsProps> = ({
 };
 
 export const TaskForm: React.FC = () => {
-  const { addTask, updateTask, editingTask, setEditingTask } = useTaskContext();
+  const { addTask, updateTask, editingTask, setEditingTask, isSubmitting } =
+    useTaskContext();
 
-  const handleSave = (data: TaskDraft) => {
+  const handleSave = async (data: TaskDraft) => {
     if (editingTask) {
-      updateTask(editingTask.id, data);
+      await updateTask(editingTask.id, data);
     } else {
-      addTask(data);
+      await addTask(data);
     }
   };
 
@@ -155,6 +173,7 @@ export const TaskForm: React.FC = () => {
     <TaskFormFields
       key={editingTask ? `edit-${editingTask.id}` : "create"}
       initialTask={editingTask}
+      isSubmitting={isSubmitting}
       onSave={handleSave}
       onCancel={() => setEditingTask(null)}
     />

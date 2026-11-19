@@ -1,4 +1,4 @@
-﻿import React from "react";
+﻿import React, { useState } from "react";
 import type { Task } from "../types/task";
 import { useTaskContext } from "../hooks/useTaskContext";
 import "./TaskItem.scss";
@@ -8,8 +8,15 @@ interface TaskItemProps {
 }
 
 export const TaskItem: React.FC<TaskItemProps> = ({ task }) => {
-  const { toggleTask, requestDelete, undoDelete, setEditingTask } =
-    useTaskContext();
+  const {
+    toggleTask,
+    deleteTask,
+    setEditingTask,
+    selectedTaskId,
+    setSelectedTaskId,
+  } = useTaskContext();
+
+  const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
 
   const priorityLabels = {
     low: "Низький",
@@ -17,30 +24,23 @@ export const TaskItem: React.FC<TaskItemProps> = ({ task }) => {
     high: "Високий",
   };
 
-  const isPending = Boolean(task.isPendingDelete);
+  const isSelected = selectedTaskId === task.id;
 
   return (
     <li
       className={`task-item ${task.completed ? "task-item--completed" : ""} ${
-        isPending ? "task-item--pending" : ""
+        isSelected ? "task-item--selected" : ""
       }`}
     >
       <div className="task-item__main">
-        <h3 className="task-item__title">
-          {task.title}
-          {isPending && (
-            <span className="task-item__pending-label">
-              {" "}
-              (Буде видалено...)
-            </span>
-          )}
-        </h3>
+        <h3 className="task-item__title">{task.title}</h3>
 
         {task.description && (
           <p className="task-item__description">{task.description}</p>
         )}
 
         <div className="task-item__meta">
+          <span className="task-item__tag">ID: {task.id}</span>
           <span className="task-item__tag">{task.category}</span>
           <span className="task-item__tag task-item__tag--priority">
             {priorityLabels[task.priority]}
@@ -49,20 +49,37 @@ export const TaskItem: React.FC<TaskItemProps> = ({ task }) => {
       </div>
 
       <div className="task-item__actions">
-        {isPending ? (
-          <button
-            type="button"
-            className="task-item__btn task-item__btn--undo"
-            onClick={() => undoDelete(task.id)}
-          >
-            Скасувати
-          </button>
+        {isConfirmingDelete ? (
+          <>
+            <button
+              type="button"
+              className="task-item__btn task-item__btn--confirm"
+              onClick={() => void deleteTask(task.id)}
+            >
+              Підтвердити
+            </button>
+            <button
+              type="button"
+              className="task-item__btn"
+              onClick={() => setIsConfirmingDelete(false)}
+            >
+              Ні
+            </button>
+          </>
         ) : (
           <>
             <button
               type="button"
               className="task-item__btn"
-              onClick={() => toggleTask(task.id)}
+              onClick={() => setSelectedTaskId(isSelected ? null : task.id)}
+            >
+              {isSelected ? "Сховати" : "Деталі"}
+            </button>
+
+            <button
+              type="button"
+              className="task-item__btn"
+              onClick={() => void toggleTask(task.id)}
             >
               {task.completed ? "Повернути" : "Виконано"}
             </button>
@@ -78,7 +95,7 @@ export const TaskItem: React.FC<TaskItemProps> = ({ task }) => {
             <button
               type="button"
               className="task-item__btn task-item__btn--delete"
-              onClick={() => requestDelete(task.id)}
+              onClick={() => setIsConfirmingDelete(true)}
             >
               Видалити
             </button>

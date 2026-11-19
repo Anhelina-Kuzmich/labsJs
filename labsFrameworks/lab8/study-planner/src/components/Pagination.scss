@@ -1,0 +1,35 @@
+.pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid #d6d3d1;
+
+  &__btn {
+    background: #ffffff;
+    border: 1.5px solid #1c1917;
+    border-radius: 4px;
+    padding: 0.4rem 0.75rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #1c1917;
+    cursor: pointer;
+
+    &:disabled {
+      border-color: #d6d3d1;
+      color: #a8a29e;
+      cursor: not-allowed;
+    }
+  }
+
+  &__info {
+    font-size: 0.82rem;
+    color: #57534e;
+  }
+
+  @media (max-width: 500px) {
+    flex-direction: column;
+  }
+}

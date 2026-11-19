@@ -8,7 +8,7 @@ export interface Task {
   completed: boolean;
   priority: TaskPriority;
   category: string;
-  isPendingDelete?: boolean;
+  userId?: number;
 }
 
 export interface TaskDraft {
@@ -16,4 +16,25 @@ export interface TaskDraft {
   description: string;
   category: string;
   priority: TaskPriority;
+}
+
+export interface ApiTodo {
+  id: number;
+  todo: string;
+  completed: boolean;
+  userId: number;
+}
+
+export interface TodosApiResponse {
+  todos: ApiTodo[];
+  total: number;
+  skip: number;
+  limit: number;
+}
+
+export interface PaginatedTasks {
+  items: Task[];
+  total: number;
+  skip: number;
+  limit: number;
 }

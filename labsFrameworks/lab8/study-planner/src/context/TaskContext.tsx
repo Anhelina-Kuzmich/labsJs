@@ -1,5 +1,4 @@
 import React, {
-  useReducer,
   useEffect,
   useRef,
   useState,
@@ -8,44 +7,38 @@ import React, {
 } from "react";
 import type { Task, TaskDraft, TaskFilter } from "../types/task";
 import type { ToastMessage } from "../types/toast";
-import { taskReducer } from "../reducers/taskReducer";
-import { initialTasks } from "../data/initialTasks";
+import { taskRepository } from "../repositories/taskRepository";
 import { useLocalStorage } from "../hooks/useLocalStorage";
+import { useDebounce } from "../hooks/useDebounce";
 import { TaskContext } from "./task-context";
 import type { TaskContextValue } from "./task-context";
 
 export type { TaskContextValue };
 
-const STORAGE_KEY = "study_planner_tasks_v1";
-
-function loadInitialTasks(): Task[] {
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return initialTasks;
-    const parsed = JSON.parse(raw);
-    if (Array.isArray(parsed)) {
-      return parsed.map((t: Task) => ({ ...t, isPendingDelete: false }));
-    }
-    return initialTasks;
-  } catch (e) {
-    console.error("Не вдалося розпарсити tasks з localStorage:", e);
-    return initialTasks;
-  }
-}
+const ITEMS_PER_PAGE = 10;
 
 export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
-  const [tasks, dispatch] = useReducer(taskReducer, [], loadInitialTasks);
+  const [tasks, setTasks] = useState<Task[]>([]);
+  const [totalItems, setTotalItems] = useState<number>(0);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
+  const [reloadTrigger, setReloadTrigger] = useState<number>(0);
+
+  const [page, setPage] = useState<number>(1);
   const [filter, setFilter] = useLocalStorage<TaskFilter>(
-    "study_planner_filter_v1",
+    "study_planner_filter_v2",
     "all"
   );
-  const [editingTask, setEditingTask] = useState<Task | null>(null);
-  const [toast, setToast] = useState<ToastMessage | null>(null);
+  const [searchQuery, setSearchQuery] = useState<string>("");
+  const debouncedSearch = useDebounce(searchQuery, 300);
 
-  const deleteTimersRef = useRef(new Map<number, number>());
-  const clearCompletedTimerRef = useRef<number | null>(null);
+  const [selectedTaskId, setSelectedTaskId] = useState<number | null>(null);
+  const [editingTask, setEditingTask] = useState<Task | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+
+  const [toast, setToast] = useState<ToastMessage | null>(null);
   const toastTimerRef = useRef<number | null>(null);
 
   const clearToast = useCallback(() => {
@@ -60,8 +53,7 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({
     if (toastTimerRef.current !== null) {
       window.clearTimeout(toastTimerRef.current);
     }
-    const newToast: ToastMessage = { ...msg, id: Date.now().toString() };
-    setToast(newToast);
+    setToast({ ...msg, id: Date.now().toString() });
 
     const duration = msg.duration ?? 3000;
     toastTimerRef.current = window.setTimeout(() => {
@@ -70,234 +62,248 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({
     }, duration);
   }, []);
 
-  // Синхронізація tasks -> localStorage
   useEffect(() => {
-    try {
-      const cleanTasks = tasks.map(
-        ({ isPendingDelete: _isPendingDelete, ...rest }) => rest
-      );
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(cleanTasks));
-    } catch (err) {
-      console.error("Помилка синхронізації з localStorage:", err);
-    }
-  }, [tasks]);
-
-  // Синхронізація document.title
-  useEffect(() => {
-    const activeTasksCount = tasks.filter((t) => !t.completed).length;
-    document.title = `Планер — ${activeTasksCount} активних`;
-  }, [tasks]);
-
-  // Синхронізація між вкладками через storage event
-  useEffect(() => {
-    const handleStorage = (event: StorageEvent) => {
-      if (event.key === STORAGE_KEY && event.newValue) {
-        try {
-          const syncedTasks = JSON.parse(event.newValue);
-          if (Array.isArray(syncedTasks)) {
-            dispatch({ type: "syncFromStorage", payload: syncedTasks });
-          }
-        } catch (e) {
-          console.error("Помилка синхронізації між вкладками:", e);
-        }
-      }
-    };
-    window.addEventListener("storage", handleStorage);
-    return () => window.removeEventListener("storage", handleStorage);
-  }, []);
-
-  // Очищення таймерів при розмонтуванні
-  useEffect(() => {
-    const timersMap = deleteTimersRef.current;
     return () => {
-      timersMap.forEach((timerId) => window.clearTimeout(timerId));
-      timersMap.clear();
-      if (clearCompletedTimerRef.current !== null) {
-        window.clearTimeout(clearCompletedTimerRef.current);
-      }
       if (toastTimerRef.current !== null) {
         window.clearTimeout(toastTimerRef.current);
       }
     };
   }, []);
 
+  useEffect(() => {
+    const controller = new AbortController();
+    const skip = (page - 1) * ITEMS_PER_PAGE;
+
+    async function fetchTasks() {
+      setIsLoading(true);
+      setError(null);
+
+      try {
+        const result = await taskRepository.getAll(
+          ITEMS_PER_PAGE,
+          skip,
+          controller.signal
+        );
+        setTasks(result.items);
+        setTotalItems(result.total);
+      } catch (err) {
+        if (err instanceof DOMException && err.name === "AbortError") {
+          return;
+        }
+        const message =
+          err instanceof Error
+            ? err.message
+            : "Не вдалося завантажити завдання";
+        setError(message);
+      } finally {
+        if (!controller.signal.aborted) {
+          setIsLoading(false);
+        }
+      }
+    }
+
+    void fetchTasks();
+
+    return () => controller.abort();
+  }, [page, reloadTrigger]);
+
+  useEffect(() => {
+    const activeCount = tasks.filter((t) => !t.completed).length;
+    document.title = `Планер — ${activeCount} активних на сторінці`;
+  }, [tasks]);
+
+  const retryFetch = useCallback(() => {
+    setReloadTrigger((prev) => prev + 1);
+  }, []);
+
   const addTask = useCallback(
-    (data: TaskDraft) => {
-      dispatch({ type: "add", payload: data });
-      showToast({
-        message: `Завдання «${data.title}» створено!`,
-        type: "success",
-        duration: 3000,
-      });
+    async (data: TaskDraft) => {
+      setIsSubmitting(true);
+      try {
+        const createdTask = await taskRepository.create(data);
+        setTasks((prev) => [createdTask, ...prev]);
+        setTotalItems((prev) => prev + 1);
+        showToast({
+          message: `Завдання «${createdTask.title}» створено!`,
+          type: "success",
+        });
+      } catch (err) {
+        const message =
+          err instanceof Error ? err.message : "Помилка створення завдання";
+        showToast({ message, type: "error", duration: 4000 });
+        throw err;
+      } finally {
+        setIsSubmitting(false);
+      }
     },
     [showToast]
   );
 
   const updateTask = useCallback(
-    (id: number, data: TaskDraft) => {
-      dispatch({ type: "update", payload: { id, data } });
-      setEditingTask(null);
-      showToast({
-        message: `Завдання «${data.title}» оновлено!`,
-        type: "success",
-        duration: 3000,
-      });
+    async (id: number, data: TaskDraft) => {
+      setIsSubmitting(true);
+      try {
+        if (id <= 254) {
+          await taskRepository.update(id, { title: data.title });
+        }
+
+        setTasks((prev) =>
+          prev.map((task) => (task.id === id ? { ...task, ...data } : task))
+        );
+        setEditingTask(null);
+        showToast({
+          message: `Завдання «${data.title}» оновлено!`,
+          type: "success",
+        });
+      } catch (err) {
+        const message =
+          err instanceof Error ? err.message : "Не вдалося оновити завдання";
+        showToast({ message, type: "error", duration: 4000 });
+        throw err;
+      } finally {
+        setIsSubmitting(false);
+      }
     },
     [showToast]
   );
 
-  const toggleTask = useCallback((id: number) => {
-    dispatch({ type: "toggle", payload: { id } });
-  }, []);
+  const toggleTask = useCallback(
+    async (id: number) => {
+      const target = tasks.find((t) => t.id === id);
+      if (!target) return;
 
-  const undoDelete = useCallback(
-    (id: number) => {
-      const timersMap = deleteTimersRef.current;
-      const timer = timersMap.get(id);
-      if (timer !== undefined) {
-        window.clearTimeout(timer);
-        timersMap.delete(id);
+      const nextCompleted = !target.completed;
+
+      setTasks((prev) =>
+        prev.map((t) => (t.id === id ? { ...t, completed: nextCompleted } : t))
+      );
+
+      try {
+        if (id <= 254) {
+          await taskRepository.update(id, { completed: nextCompleted });
+        }
+      } catch (err) {
+        setTasks((prev) =>
+          prev.map((t) =>
+            t.id === id ? { ...t, completed: target.completed } : t
+          )
+        );
+        const message =
+          err instanceof Error ? err.message : "Не вдалося змінити статус";
+        showToast({ message, type: "error", duration: 4000 });
       }
-      dispatch({ type: "undoDelete", payload: { id } });
-      clearToast();
     },
-    [clearToast]
+    [tasks, showToast]
   );
 
-  const requestDelete = useCallback(
-    (id: number) => {
-      const taskToDelete = tasks.find((t) => t.id === id);
-      if (!taskToDelete) return;
+  const deleteTask = useCallback(
+    async (id: number) => {
+      const target = tasks.find((t) => t.id === id);
+      if (!target) return;
 
-      dispatch({ type: "requestDelete", payload: { id } });
+      try {
+        if (id <= 254) {
+          await taskRepository.delete(id);
+        }
 
-      const timer = window.setTimeout(() => {
-        dispatch({ type: "confirmDelete", payload: { id } });
-        deleteTimersRef.current.delete(id);
+        setTasks((prev) => prev.filter((t) => t.id !== id));
+        setTotalItems((prev) => Math.max(0, prev - 1));
+        if (selectedTaskId === id) setSelectedTaskId(null);
+        if (editingTask?.id === id) setEditingTask(null);
+
         showToast({
-          message: `Завдання «${taskToDelete.title}» остаточно видалено`,
+          message: `Завдання «${target.title}» видалено`,
           type: "info",
-          duration: 2500,
         });
-      }, 5000);
-
-      deleteTimersRef.current.set(id, timer);
-
-      showToast({
-        message: `Завдання «${taskToDelete.title}» буде видалено через 5 сек...`,
-        type: "warning",
-        duration: 5000,
-        showProgress: true,
-        action: {
-          label: "Скасувати",
-          onClick: () => undoDelete(id),
-        },
-      });
+      } catch (err) {
+        const message =
+          err instanceof Error ? err.message : "Помилка видалення завдання";
+        showToast({ message, type: "error", duration: 4000 });
+      }
     },
-    [tasks, showToast, undoDelete]
+    [tasks, selectedTaskId, editingTask, showToast]
   );
-
-  const undoClearCompleted = useCallback(() => {
-    if (clearCompletedTimerRef.current !== null) {
-      window.clearTimeout(clearCompletedTimerRef.current);
-      clearCompletedTimerRef.current = null;
-    }
-    dispatch({ type: "undoClearCompleted" });
-    clearToast();
-  }, [clearToast]);
-
-  const clearCompleted = useCallback(() => {
-    const completedTasksCount = tasks.filter((t) => t.completed).length;
-    if (completedTasksCount === 0) return;
-
-    dispatch({ type: "requestClearCompleted" });
-
-    clearCompletedTimerRef.current = window.setTimeout(() => {
-      dispatch({ type: "confirmClearCompleted" });
-      clearCompletedTimerRef.current = null;
-      showToast({
-        message: `Видалено ${completedTasksCount} виконаних завдань`,
-        type: "info",
-        duration: 2500,
-      });
-    }, 5000);
-
-    showToast({
-      message: `Видалення ${completedTasksCount} завдань через 5 сек...`,
-      type: "warning",
-      duration: 5000,
-      showProgress: true,
-      action: {
-        label: "Скасувати",
-        onClick: undoClearCompleted,
-      },
-    });
-  }, [tasks, showToast, undoClearCompleted]);
-
-  const resetTasks = useCallback(() => {
-    dispatch({ type: "reset", payload: initialTasks });
-    setEditingTask(null);
-    showToast({
-      message: "Дані успішно скинуто до початкових!",
-      type: "info",
-      duration: 3000,
-    });
-  }, [showToast]);
-
-  const totalCount = tasks.length;
-  const completedCount = tasks.filter((t) => t.completed).length;
-  const activeCount = totalCount - completedCount;
 
   const filteredTasks = useMemo(() => {
+    const normalizedQuery = debouncedSearch.trim().toLowerCase();
+
     return tasks.filter((task) => {
-      if (filter === "active") return !task.completed;
-      if (filter === "completed") return task.completed;
+      if (filter === "active" && task.completed) return false;
+      if (filter === "completed" && !task.completed) return false;
+
+      if (normalizedQuery) {
+        const matchTitle = task.title.toLowerCase().includes(normalizedQuery);
+        const matchCategory = task.category
+          .toLowerCase()
+          .includes(normalizedQuery);
+        return matchTitle || matchCategory;
+      }
+
       return true;
     });
-  }, [tasks, filter]);
+  }, [tasks, filter, debouncedSearch]);
 
-  const counts = useMemo(
-    () => ({
-      all: totalCount,
-      active: activeCount,
-      completed: completedCount,
-    }),
-    [totalCount, activeCount, completedCount]
-  );
+  const counts = useMemo(() => {
+    const all = tasks.length;
+    const completed = tasks.filter((t) => t.completed).length;
+    return {
+      all,
+      active: all - completed,
+      completed,
+    };
+  }, [tasks]);
+
+  const totalPages = Math.max(1, Math.ceil(totalItems / ITEMS_PER_PAGE));
 
   const contextValue = useMemo<TaskContextValue>(
     () => ({
       tasks,
       filteredTasks,
+      totalItems,
+      isLoading,
+      error,
+      retryFetch,
+      page,
+      limit: ITEMS_PER_PAGE,
+      totalPages,
+      setPage,
       filter,
       setFilter,
+      searchQuery,
+      setSearchQuery,
       counts,
+      selectedTaskId,
+      setSelectedTaskId,
       editingTask,
       setEditingTask,
+      isSubmitting,
       addTask,
       updateTask,
       toggleTask,
-      requestDelete,
-      undoDelete,
-      clearCompleted,
-      resetTasks,
+      deleteTask,
       toast,
       clearToast,
     }),
     [
       tasks,
       filteredTasks,
+      totalItems,
+      isLoading,
+      error,
+      retryFetch,
+      page,
+      totalPages,
       filter,
       setFilter,
+      searchQuery,
       counts,
+      selectedTaskId,
       editingTask,
+      isSubmitting,
       addTask,
       updateTask,
       toggleTask,
-      requestDelete,
-      undoDelete,
-      clearCompleted,
-      resetTasks,
+      deleteTask,
       toast,
       clearToast,
     ]

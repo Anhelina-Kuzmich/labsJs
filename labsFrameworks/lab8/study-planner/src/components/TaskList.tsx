@@ -4,23 +4,37 @@ import { TaskItem } from "./TaskItem";
 import "./TaskList.scss";
 
 export const TaskList: React.FC = () => {
-  const { filteredTasks, counts } = useTaskContext();
+  const { filteredTasks, isLoading, error, retryFetch } = useTaskContext();
 
-  if (counts.all === 0) {
+  if (isLoading) {
     return (
-      <div className="task-list__empty">
-        <p className="task-list__empty-title">Завдань поки немає.</p>
-        <p className="task-list__empty-subtitle">
-          Додайте перше навчальне завдання.
+      <div className="task-list__state">
+        <p className="task-list__state-title">Loading...</p>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="task-list__state task-list__state--error">
+        <p className="task-list__state-title">
+          Помилка завантаження ({error}).
         </p>
+        <button
+          type="button"
+          className="task-list__retry-btn"
+          onClick={retryFetch}
+        >
+          Спробувати ще
+        </button>
       </div>
     );
   }
 
   if (filteredTasks.length === 0) {
     return (
-      <div className="task-list__empty">
-        <p className="task-list__empty-title">За цим фільтром завдань немає.</p>
+      <div className="task-list__state">
+        <p className="task-list__state-title">Завдань не знайдено.</p>
       </div>
     );
   }
