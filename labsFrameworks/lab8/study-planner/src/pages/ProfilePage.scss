@@ -1,0 +1,53 @@
+.profile-page {
+  &__card {
+    background: #ffffff;
+    border: 1.5px solid #1c1917;
+    border-radius: 6px;
+    padding: 1.5rem;
+  }
+
+  &__heading {
+    margin: 0 0 1.25rem 0;
+    font-size: 1.1rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid #e7e5e4;
+  }
+
+  &__row {
+    display: flex;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+    font-size: 0.9rem;
+  }
+
+  &__label {
+    min-width: 130px;
+    font-weight: 700;
+    color: #57534e;
+  }
+
+  &__value {
+    color: #1c1917;
+    font-weight: 600;
+  }
+
+  &__actions {
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid #e7e5e4;
+  }
+
+  &__logout-btn {
+    background: #1c1917;
+    color: #f7f6f2;
+    border: 1.5px solid #1c1917;
+    border-radius: 4px;
+    padding: 0.55rem 1.1rem;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+}

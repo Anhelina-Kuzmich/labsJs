@@ -1,0 +1,92 @@
+.tasks-page {
+  &__top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+    flex-wrap: wrap;
+  }
+
+  &__heading {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: #1c1917;
+  }
+
+  &__sub {
+    margin: 0.2rem 0 0 0;
+    font-size: 0.82rem;
+    color: #57534e;
+  }
+
+  &__add-btn {
+    background: #1c1917;
+    color: #f7f6f2;
+    border: 1.5px solid #1c1917;
+    border-radius: 4px;
+    padding: 0.55rem 0.95rem;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  &__controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid #d6d3d1;
+    flex-wrap: wrap;
+  }
+
+  &__filters {
+    display: flex;
+    gap: 0.35rem;
+    flex-wrap: wrap;
+  }
+
+  &__filter-btn {
+    background: #e7e5e4;
+    border: 1.5px solid #d6d3d1;
+    border-radius: 4px;
+    padding: 0.35rem 0.65rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #44403c;
+    cursor: pointer;
+
+    &--active {
+      background: #1c1917;
+      border-color: #1c1917;
+      color: #f7f6f2;
+    }
+  }
+
+  &__query-inputs {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  &__select,
+  &__search {
+    padding: 0.35rem 0.65rem;
+    border: 1.5px solid #d6d3d1;
+    border-radius: 4px;
+    background: #ffffff;
+    font-size: 0.8rem;
+    font-family: inherit;
+    color: #1c1917;
+    outline: none;
+
+    &:focus {
+      border-color: #1c1917;
+    }
+  }
+}

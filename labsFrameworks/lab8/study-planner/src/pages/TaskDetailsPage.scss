@@ -1,0 +1,115 @@
+.task-details-page {
+  &__nav {
+    margin-bottom: 1rem;
+  }
+
+  &__back-link {
+    display: inline-block;
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #1c1917;
+    border-bottom: 1.5px solid #1c1917;
+    padding-bottom: 0.1rem;
+  }
+
+  &__state {
+    background: #ffffff;
+    border: 1.5px solid #d6d3d1;
+    border-radius: 6px;
+    padding: 2rem 1rem;
+    text-align: center;
+    font-weight: 700;
+    color: #57534e;
+
+    &--error {
+      border-color: #fecaca;
+      background: #fef2f2;
+      color: #991b1b;
+    }
+  }
+
+  &__card {
+    background: #ffffff;
+    border: 1.5px solid #1c1917;
+    border-radius: 6px;
+    padding: 1.5rem;
+  }
+
+  &__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid #e7e5e4;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #1c1917;
+  }
+
+  &__status {
+    padding: 0.2rem 0.55rem;
+    background: #e7e5e4;
+    border: 1px solid #d6d3d1;
+    border-radius: 3px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  &__grid {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  &__row {
+    display: flex;
+    gap: 0.75rem;
+    font-size: 0.9rem;
+    line-height: 1.4;
+  }
+
+  &__label {
+    min-width: 135px;
+    font-weight: 700;
+    color: #57534e;
+  }
+
+  &__value {
+    color: #1c1917;
+    font-weight: 500;
+  }
+
+  &__actions {
+    display: flex;
+    gap: 0.65rem;
+    margin-top: 1.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid #e7e5e4;
+  }
+
+  &__btn {
+    padding: 0.5rem 0.95rem;
+    border: 1.5px solid #1c1917;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    cursor: pointer;
+    background: #ffffff;
+    color: #1c1917;
+
+    &--primary {
+      background: #1c1917;
+      color: #f7f6f2;
+    }
+  }
+}
