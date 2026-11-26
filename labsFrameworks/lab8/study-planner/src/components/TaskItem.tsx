@@ -1,5 +1,7 @@
 ﻿import React, { useState } from "react";
+import { Link, useNavigate } from "react-router";
 import type { Task } from "../types/task";
+import { useAuth } from "../hooks/useAuth";
 import { useTaskContext } from "../hooks/useTaskContext";
 import "./TaskItem.scss";
 
@@ -8,13 +10,9 @@ interface TaskItemProps {
 }
 
 export const TaskItem: React.FC<TaskItemProps> = ({ task }) => {
-  const {
-    toggleTask,
-    deleteTask,
-    setEditingTask,
-    selectedTaskId,
-    setSelectedTaskId,
-  } = useTaskContext();
+  const { isAuthenticated } = useAuth();
+  const { toggleTask, deleteTask } = useTaskContext();
+  const navigate = useNavigate();
 
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
 
@@ -24,14 +22,24 @@ export const TaskItem: React.FC<TaskItemProps> = ({ task }) => {
     high: "Високий",
   };
 
-  const isSelected = selectedTaskId === task.id;
+  const handleToggle = () => {
+    if (!isAuthenticated) {
+      void navigate("/login", { state: { from: "/tasks" } });
+      return;
+    }
+    void toggleTask(task.id);
+  };
+
+  const handleDeleteClick = () => {
+    if (!isAuthenticated) {
+      void navigate("/login", { state: { from: "/tasks" } });
+      return;
+    }
+    setIsConfirmingDelete(true);
+  };
 
   return (
-    <li
-      className={`task-item ${task.completed ? "task-item--completed" : ""} ${
-        isSelected ? "task-item--selected" : ""
-      }`}
-    >
+    <li className={`task-item ${task.completed ? "task-item--completed" : ""}`}>
       <div className="task-item__main">
         <h3 className="task-item__title">{task.title}</h3>
 
@@ -68,34 +76,22 @@ export const TaskItem: React.FC<TaskItemProps> = ({ task }) => {
           </>
         ) : (
           <>
-            <button
-              type="button"
-              className="task-item__btn"
-              onClick={() => setSelectedTaskId(isSelected ? null : task.id)}
-            >
-              {isSelected ? "Сховати" : "Деталі"}
-            </button>
+            <Link to={`/tasks/${task.id}`} className="task-item__btn">
+              Деталі
+            </Link>
 
             <button
               type="button"
               className="task-item__btn"
-              onClick={() => void toggleTask(task.id)}
+              onClick={handleToggle}
             >
               {task.completed ? "Повернути" : "Виконано"}
             </button>
 
             <button
               type="button"
-              className="task-item__btn"
-              onClick={() => setEditingTask(task)}
-            >
-              Редагувати
-            </button>
-
-            <button
-              type="button"
               className="task-item__btn task-item__btn--delete"
-              onClick={() => setIsConfirmingDelete(true)}
+              onClick={handleDeleteClick}
             >
               Видалити
             </button>

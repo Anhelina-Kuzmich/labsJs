@@ -1,0 +1,85 @@
+.app-layout {
+  min-height: 100vh;
+  background: #f7f6f2;
+  color: #1c1917;
+
+  &__header {
+    background: #ffffff;
+    border-bottom: 1.5px solid #1c1917;
+    padding: 0.9rem 1rem;
+  }
+
+  &__header-inner {
+    max-width: 720px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  &__brand {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  &__title {
+    margin: 0;
+    font-size: 1.35rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: #1c1917;
+  }
+
+  &__user-badge {
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 0.15rem 0.45rem;
+    background: #e7e5e4;
+    border: 1px solid #d6d3d1;
+    border-radius: 3px;
+    color: #1c1917;
+  }
+
+  &__nav {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  &__link {
+    text-decoration: none;
+    padding: 0.35rem 0.75rem;
+    border: 1.5px solid #d6d3d1;
+    border-radius: 4px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #44403c;
+    background: #f5f5f4;
+
+    &--active {
+      background: #1c1917;
+      border-color: #1c1917;
+      color: #f7f6f2;
+    }
+  }
+
+  &__auth-btn {
+    padding: 0.35rem 0.75rem;
+    border: 1.5px solid #1c1917;
+    border-radius: 4px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #1c1917;
+    background: #ffffff;
+    cursor: pointer;
+  }
+
+  &__main {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 1.75rem 1rem 3rem 1rem;
+  }
+}

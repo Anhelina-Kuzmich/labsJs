@@ -1,10 +1,15 @@
 ﻿import React from "react";
+import type { Task } from "../types/task";
 import { useTaskContext } from "../hooks/useTaskContext";
 import { TaskItem } from "./TaskItem";
 import "./TaskList.scss";
 
-export const TaskList: React.FC = () => {
-  const { filteredTasks, isLoading, error, retryFetch } = useTaskContext();
+interface TaskListProps {
+  items: Task[];
+}
+
+export const TaskList: React.FC<TaskListProps> = ({ items }) => {
+  const { isLoading, error, retryFetch } = useTaskContext();
 
   if (isLoading) {
     return (
@@ -31,7 +36,7 @@ export const TaskList: React.FC = () => {
     );
   }
 
-  if (filteredTasks.length === 0) {
+  if (items.length === 0) {
     return (
       <div className="task-list__state">
         <p className="task-list__state-title">Завдань не знайдено.</p>
@@ -41,7 +46,7 @@ export const TaskList: React.FC = () => {
 
   return (
     <ul className="task-list">
-      {filteredTasks.map((task) => (
+      {items.map((task) => (
         <TaskItem key={task.id} task={task} />
       ))}
     </ul>
