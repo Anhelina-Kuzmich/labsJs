@@ -1,10 +1,9 @@
 import { createContext } from "react";
-import type { Task, TaskDraft, TaskFilter } from "../types/task";
+import type { Task, TaskDraft } from "../types/task";
 import type { ToastMessage } from "../types/toast";
 
 export interface TaskContextValue {
   tasks: Task[];
-  filteredTasks: Task[];
   totalItems: number;
   isLoading: boolean;
   error: string | null;
@@ -14,20 +13,12 @@ export interface TaskContextValue {
   limit: number;
   totalPages: number;
   setPage: (page: number) => void;
-  filter: TaskFilter;
-  setFilter: (filter: TaskFilter) => void;
-  searchQuery: string;
-  setSearchQuery: (query: string) => void;
+
   counts: {
     all: number;
     active: number;
     completed: number;
   };
-
-  selectedTaskId: number | null;
-  setSelectedTaskId: (id: number | null) => void;
-  editingTask: Task | null;
-  setEditingTask: (task: Task | null) => void;
 
   isSubmitting: boolean;
   addTask: (data: TaskDraft) => Promise<void>;
@@ -36,6 +27,7 @@ export interface TaskContextValue {
   deleteTask: (id: number) => Promise<void>;
 
   toast: ToastMessage | null;
+  showToast: (msg: Omit<ToastMessage, "id">) => void;
   clearToast: () => void;
 }
 

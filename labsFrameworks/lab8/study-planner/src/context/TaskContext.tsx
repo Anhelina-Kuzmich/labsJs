@@ -5,11 +5,10 @@ import React, {
   useMemo,
   useCallback,
 } from "react";
-import type { Task, TaskDraft, TaskFilter } from "../types/task";
+import type { Task, TaskDraft } from "../types/task";
 import type { ToastMessage } from "../types/toast";
 import { taskRepository } from "../repositories/taskRepository";
-import { useLocalStorage } from "../hooks/useLocalStorage";
-import { useDebounce } from "../hooks/useDebounce";
+import { useAuth } from "../hooks/useAuth";
 import { TaskContext } from "./task-context";
 import type { TaskContextValue } from "./task-context";
 
@@ -20,6 +19,8 @@ const ITEMS_PER_PAGE = 10;
 export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
+  const { isAuthenticated, user } = useAuth();
+
   const [tasks, setTasks] = useState<Task[]>([]);
   const [totalItems, setTotalItems] = useState<number>(0);
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -27,15 +28,6 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({
   const [reloadTrigger, setReloadTrigger] = useState<number>(0);
 
   const [page, setPage] = useState<number>(1);
-  const [filter, setFilter] = useLocalStorage<TaskFilter>(
-    "study_planner_filter_v2",
-    "all"
-  );
-  const [searchQuery, setSearchQuery] = useState<string>("");
-  const debouncedSearch = useDebounce(searchQuery, 300);
-
-  const [selectedTaskId, setSelectedTaskId] = useState<number | null>(null);
-  const [editingTask, setEditingTask] = useState<Task | null>(null);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
   const [toast, setToast] = useState<ToastMessage | null>(null);
@@ -116,11 +108,22 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({
     setReloadTrigger((prev) => prev + 1);
   }, []);
 
+  const ensureAuthorized = useCallback(() => {
+    if (!isAuthenticated || !user) {
+      const authError = new Error(
+        "Необхідна авторизація для виконання цієї дії"
+      );
+      showToast({ message: authError.message, type: "error", duration: 3500 });
+      throw authError;
+    }
+  }, [isAuthenticated, user, showToast]);
+
   const addTask = useCallback(
     async (data: TaskDraft) => {
+      ensureAuthorized();
       setIsSubmitting(true);
       try {
-        const createdTask = await taskRepository.create(data);
+        const createdTask = await taskRepository.create(data, user!.username);
         setTasks((prev) => [createdTask, ...prev]);
         setTotalItems((prev) => prev + 1);
         showToast({
@@ -136,11 +139,12 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({
         setIsSubmitting(false);
       }
     },
-    [showToast]
+    [ensureAuthorized, user, showToast]
   );
 
   const updateTask = useCallback(
     async (id: number, data: TaskDraft) => {
+      ensureAuthorized();
       setIsSubmitting(true);
       try {
         if (id <= 254) {
@@ -150,7 +154,6 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({
         setTasks((prev) =>
           prev.map((task) => (task.id === id ? { ...task, ...data } : task))
         );
-        setEditingTask(null);
         showToast({
           message: `Завдання «${data.title}» оновлено!`,
           type: "success",
@@ -164,11 +167,12 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({
         setIsSubmitting(false);
       }
     },
-    [showToast]
+    [ensureAuthorized, showToast]
   );
 
   const toggleTask = useCallback(
     async (id: number) => {
+      ensureAuthorized();
       const target = tasks.find((t) => t.id === id);
       if (!target) return;
 
@@ -193,11 +197,12 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({
         showToast({ message, type: "error", duration: 4000 });
       }
     },
-    [tasks, showToast]
+    [ensureAuthorized, tasks, showToast]
   );
 
   const deleteTask = useCallback(
     async (id: number) => {
+      ensureAuthorized();
       const target = tasks.find((t) => t.id === id);
       if (!target) return;
 
@@ -208,8 +213,6 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({
 
         setTasks((prev) => prev.filter((t) => t.id !== id));
         setTotalItems((prev) => Math.max(0, prev - 1));
-        if (selectedTaskId === id) setSelectedTaskId(null);
-        if (editingTask?.id === id) setEditingTask(null);
 
         showToast({
           message: `Завдання «${target.title}» видалено`,
@@ -219,29 +222,11 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({
         const message =
           err instanceof Error ? err.message : "Помилка видалення завдання";
         showToast({ message, type: "error", duration: 4000 });
+        throw err;
       }
     },
-    [tasks, selectedTaskId, editingTask, showToast]
+    [ensureAuthorized, tasks, showToast]
   );
-
-  const filteredTasks = useMemo(() => {
-    const normalizedQuery = debouncedSearch.trim().toLowerCase();
-
-    return tasks.filter((task) => {
-      if (filter === "active" && task.completed) return false;
-      if (filter === "completed" && !task.completed) return false;
-
-      if (normalizedQuery) {
-        const matchTitle = task.title.toLowerCase().includes(normalizedQuery);
-        const matchCategory = task.category
-          .toLowerCase()
-          .includes(normalizedQuery);
-        return matchTitle || matchCategory;
-      }
-
-      return true;
-    });
-  }, [tasks, filter, debouncedSearch]);
 
   const counts = useMemo(() => {
     const all = tasks.length;
@@ -258,7 +243,6 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({
   const contextValue = useMemo<TaskContextValue>(
     () => ({
       tasks,
-      filteredTasks,
       totalItems,
       isLoading,
       error,
@@ -267,44 +251,32 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({
       limit: ITEMS_PER_PAGE,
       totalPages,
       setPage,
-      filter,
-      setFilter,
-      searchQuery,
-      setSearchQuery,
       counts,
-      selectedTaskId,
-      setSelectedTaskId,
-      editingTask,
-      setEditingTask,
       isSubmitting,
       addTask,
       updateTask,
       toggleTask,
       deleteTask,
       toast,
+      showToast,
       clearToast,
     }),
     [
       tasks,
-      filteredTasks,
       totalItems,
       isLoading,
       error,
       retryFetch,
       page,
       totalPages,
-      filter,
-      setFilter,
-      searchQuery,
       counts,
-      selectedTaskId,
-      editingTask,
       isSubmitting,
       addTask,
       updateTask,
       toggleTask,
       deleteTask,
       toast,
+      showToast,
       clearToast,
     ]
   );
