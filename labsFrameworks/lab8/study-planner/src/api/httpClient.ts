@@ -11,25 +11,46 @@ export class HttpError extends Error {
 const BASE_URL =
   (import.meta.env.VITE_API_URL as string | undefined) ??
   "https://dummyjson.com";
+export const AUTH_TOKEN_STORAGE_KEY = "study_planner_access_token";
+
+export function getStoredToken(): string | null {
+  return window.localStorage.getItem(AUTH_TOKEN_STORAGE_KEY);
+}
+
+export function setStoredToken(token: string | null): void {
+  if (token) {
+    window.localStorage.setItem(AUTH_TOKEN_STORAGE_KEY, token);
+  } else {
+    window.localStorage.removeItem(AUTH_TOKEN_STORAGE_KEY);
+  }
+}
 
 interface RequestOptions extends Omit<RequestInit, "body"> {
   body?: unknown;
+  requiresAuth?: boolean;
 }
 
 async function request<T>(
   endpoint: string,
   options: RequestOptions = {}
 ): Promise<T> {
-  const { body, headers, ...restOptions } = options;
+  const { body, headers, requiresAuth = false, ...restOptions } = options;
   const normalizedEndpoint = endpoint.startsWith("/")
     ? endpoint
     : `/${endpoint}`;
   const url = `${BASE_URL}${normalizedEndpoint}`;
 
+  const token = getStoredToken();
+  const authHeaders: Record<string, string> = {};
+  if (token && (requiresAuth || normalizedEndpoint.startsWith("/auth/me"))) {
+    authHeaders.Authorization = `Bearer ${token}`;
+  }
+
   const config: RequestInit = {
     ...restOptions,
     headers: {
       "Content-Type": "application/json",
+      ...authHeaders,
       ...headers,
     },
   };
@@ -55,15 +76,25 @@ async function request<T>(
 }
 
 export const httpClient = {
-  get: <T>(endpoint: string, signal?: AbortSignal) =>
-    request<T>(endpoint, { method: "GET", signal }),
+  get: <T>(
+    endpoint: string,
+    options?: { signal?: AbortSignal; requiresAuth?: boolean }
+  ) => request<T>(endpoint, { method: "GET", ...options }),
 
-  post: <T>(endpoint: string, body: unknown, signal?: AbortSignal) =>
-    request<T>(endpoint, { method: "POST", body, signal }),
+  post: <T>(
+    endpoint: string,
+    body: unknown,
+    options?: { signal?: AbortSignal; requiresAuth?: boolean }
+  ) => request<T>(endpoint, { method: "POST", body, ...options }),
 
-  patch: <T>(endpoint: string, body: unknown, signal?: AbortSignal) =>
-    request<T>(endpoint, { method: "PATCH", body, signal }),
+  patch: <T>(
+    endpoint: string,
+    body: unknown,
+    options?: { signal?: AbortSignal; requiresAuth?: boolean }
+  ) => request<T>(endpoint, { method: "PATCH", body, ...options }),
 
-  delete: <T>(endpoint: string, signal?: AbortSignal) =>
-    request<T>(endpoint, { method: "DELETE", signal }),
+  delete: <T>(
+    endpoint: string,
+    options?: { signal?: AbortSignal; requiresAuth?: boolean }
+  ) => request<T>(endpoint, { method: "DELETE", ...options }),
 };

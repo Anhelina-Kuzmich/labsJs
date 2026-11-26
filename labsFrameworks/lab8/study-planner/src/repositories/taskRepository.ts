@@ -7,15 +7,22 @@ import type {
   TodosApiResponse,
 } from "../types/task";
 
-function toTask(dto: ApiTodo, metadata?: Partial<TaskDraft>): Task {
+interface ClientOwnedTaskMetadata extends Partial<TaskDraft> {
+  createdBy?: string;
+  createdAt?: string;
+}
+
+function toTask(dto: ApiTodo, clientMetadata?: ClientOwnedTaskMetadata): Task {
   return {
     id: dto.id,
     title: dto.todo,
-    description: metadata?.description ?? "",
+    description: clientMetadata?.description ?? "",
     completed: dto.completed,
-    priority: metadata?.priority ?? "medium",
-    category: metadata?.category ?? "Загальне",
+    priority: clientMetadata?.priority ?? "medium",
+    category: clientMetadata?.category ?? "Загальне",
     userId: dto.userId,
+    createdBy: clientMetadata?.createdBy ?? `user_${dto.userId}`,
+    createdAt: clientMetadata?.createdAt ?? "2026-11-26",
   };
 }
 
@@ -27,7 +34,7 @@ export const taskRepository = {
   ): Promise<PaginatedTasks> {
     const response = await httpClient.get<TodosApiResponse>(
       `/todos?limit=${limit}&skip=${skip}`,
-      signal
+      { signal }
     );
 
     return {
@@ -39,11 +46,15 @@ export const taskRepository = {
   },
 
   async getById(id: number, signal?: AbortSignal): Promise<Task> {
-    const dto = await httpClient.get<ApiTodo>(`/todos/${id}`, signal);
+    const dto = await httpClient.get<ApiTodo>(`/todos/${id}`, { signal });
     return toTask(dto);
   },
 
-  async create(draft: TaskDraft, signal?: AbortSignal): Promise<Task> {
+  async create(
+    draft: TaskDraft,
+    authorUsername: string,
+    signal?: AbortSignal
+  ): Promise<Task> {
     const dto = await httpClient.post<ApiTodo>(
       "/todos/add",
       {
@@ -51,11 +62,20 @@ export const taskRepository = {
         completed: false,
         userId: 1,
       },
-      signal
+      { signal, requiresAuth: true }
     );
 
     const uniqueId = dto.id === 255 ? Date.now() : dto.id;
-    return toTask({ ...dto, id: uniqueId }, draft);
+    const today = new Date().toISOString().split("T")[0];
+
+    return toTask(
+      { ...dto, id: uniqueId },
+      {
+        ...draft,
+        createdBy: authorUsername,
+        createdAt: today,
+      }
+    );
   },
 
   async update(
@@ -67,10 +87,13 @@ export const taskRepository = {
     if (changes.title !== undefined) payload.todo = changes.title;
     if (changes.completed !== undefined) payload.completed = changes.completed;
 
-    return httpClient.patch<ApiTodo>(`/todos/${id}`, payload, signal);
+    return httpClient.patch<ApiTodo>(`/todos/${id}`, payload, {
+      signal,
+      requiresAuth: true,
+    });
   },
 
   async delete(id: number, signal?: AbortSignal): Promise<void> {
-    await httpClient.delete(`/todos/${id}`, signal);
+    await httpClient.delete(`/todos/${id}`, { signal, requiresAuth: true });
   },
 };
