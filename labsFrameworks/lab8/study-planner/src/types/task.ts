@@ -9,6 +9,8 @@ export interface Task {
   priority: TaskPriority;
   category: string;
   userId?: number;
+  createdBy: string;
+  createdAt: string;
 }
 
 export interface TaskDraft {
